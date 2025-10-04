@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DWLR Water Level Visualization</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <h2>DWLR Water Level Graph</h2>
+
+    <label>State:</label>
+    <select id="state">
+        <option value="">Select State</option>
+        {% for s in states %}
+        <option value="{{ s }}">{{ s }}</option>
+        {% endfor %}
+    </select>
+
+    <label>District:</label>
+    <select id="district"><option value="">Select District</option></select>
+
+    <label>Block:</label>
+    <select id="block"><option value="">Select Block</option></select>
+
+    <label>Village:</label>
+    <select id="village"><option value="">Select Village</option></select>
+
+    <button id="show_graph">Show Graph</button>
+
+    <div id="graph" style="width:80%; height:400px;"></div>
+
+    <script>
+        $('#state').change(function(){
+            var state = $(this).val();
+            $.getJSON('/get_districts', {state: state}, function(data){
+                $('#district').empty().append('<option value="">Select District</option>');
+                data.forEach(d=> $('#district').append(`<option value="${d}">${d}</option>`));
+                $('#block').empty().append('<option value="">Select Block</option>');
+                $('#village').empty().append('<option value="">Select Village</option>');
+            });
+        });
+
+        $('#district').change(function(){
+            var state = $('#state').val();
+            var district = $(this).val();
+            $.getJSON('/get_blocks', {state: state, district: district}, function(data){
+                $('#block').empty().append('<option value="">Select Block</option>');
+                data.forEach(b=> $('#block').append(`<option value="${b}">${b}</option>`));
+                $('#village').empty().append('<option value="">Select Village</option>');
+            });
+        });
+
+        $('#block').change(function(){
+            var state = $('#state').val();
+            var district = $('#district').val();
+            var block = $(this).val();
+            $.getJSON('/get_villages', {state: state, district: district, block: block}, function(data){
+                $('#village').empty().append('<option value="">Select Village</option>');
+                data.forEach(v=> $('#village').append(`<option value="${v}">${v}</option>`));
+            });
+        });
+
+        $('#show_graph').click(function(){
+            var payload = {
+                state: $('#state').val(),
+                district: $('#district').val(),
+                block: $('#block').val(),
+                village: $('#village').val()
+            };
+
+            $.ajax({
+                url:'/plot_graph',
+                type:'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(payload),
+                success:function(graph_json){
+                    var graphData = JSON.parse(graph_json);
+                    Plotly.newPlot('graph', graphData.data, graphData.layout);
+                },
+                error: function(xhr){
+                    alert("Error: " + xhr.responseText);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

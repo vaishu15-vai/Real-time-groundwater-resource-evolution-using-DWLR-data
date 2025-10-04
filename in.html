@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soil & Water Research with Industrial Insights</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f7f9; margin:0; padding:0; color:#232222; }
+    header { background:#2c3e50; color:white; padding:15px; text-align:center; }
+    h1 { margin:0; }
+    .container { max-width: 1000px; margin:20px auto; padding:20px; background:#fff; border-radius:12px; box-shadow:0 4px 8px rgba(0,0,0,0.1); }
+    .map { text-align:center; margin-bottom:30px; }
+    iframe { width:100%; height:400px; border:none; border-radius:10px; }
+    canvas { max-width:700px; margin:20px auto; display:block; }
+    select, button { padding:8px; margin:10px 0; }
+    .result { margin-top:20px; background:#eef5ff; padding:15px; border-left:6px solid #004080; border-radius:8px; }
+    .suitable { color:green; font-weight:bold; }
+    .not-suitable { color:red; font-weight:bold; }
+    footer {
+      background-color: #f2f2f2;
+      text-align: center;
+      padding: 15px;
+      border-top: 1px solid #ddd;
+      font-size: 14px;
+      color: #333;
+      margin-top: auto; /* Pushes footer to bottom */
+    }
+    footer a {
+      color: #0073e6;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Soil & Water Research Information</h1>
+    <p>Explore groundwater quality and its industrial relevance</p>
+  </header>
+
+  <!-- <div class="container">
+     Map 
+    <div class="map">
+      <h2>Geographical Research Map</h2>
+      <iframe src="https://www.google.com/maps/d/embed?mid=1NARv7f8aUrjf54Aa-CI9hhoS5-a3eck&hl=en&ehbc=2E312F"></iframe>
+    </div> -->
+    <div class="container">
+    <div class="map">
+       <h2>Minerals Dissolved Infrastructure</h2>
+       <iframe src="https://www.google.com/maps/d/embed?mid=1izHVXWQedOr3sG_CVNOx9PU_tdZV4L8&hl=en&ehbc=2E312F" width="640" height="480"></iframe>
+    </div>
+
+    <!-- Dropdown for District Selection -->
+    <label for="districtSelect"><b>Select District:</b></label>
+    <select id="districtSelect" onchange="drawPieForDistrict()">
+      <option value="">-- Select --</option>
+      <option value="Ratnagiri">Ratnagiri</option>
+      <option value="Wardha">Wardha</option>
+      <option value="Nanded">Nanded</option>
+      <option value="Dhule">Dhule</option>
+      <option value="Nagpur">Nagpur</option>
+      <option value="Jalgaon">Jalgaon</option>
+      <option value="Chhatrapati Sambhajinagar">Chhatrapati Sambhajinagar</option>
+    </select>
+
+    <!-- Pie Chart -->
+    <canvas id="districtChart"></canvas>
+
+    <!-- Industrial Growth Insights -->
+    <div id="industrialAnalysis" class="result">
+      <h3>Industrial Growth Insights</h3>
+      <p id="analysisText">Select a district to see how soil & water data influence industrial opportunities.</p>
+    </div>
+  </div>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    // 🔹 Example dataset (you can expand with full CSV data)
+    const rawData = [
+      { District:"Ratnagiri", Ph:7.98, "Water level":10.26, Na:45, Mg:12, Conductivity:280, HCO3:150, CL:80, SO4:30, NO3:10, Ca:20, K:5, F:0.8 },
+      { District:"Ratnagiri", Ph:7.61, "Water level":13.02, Na:48, Mg:15, Conductivity:300, HCO3:140, CL:90, SO4:25, NO3:12, Ca:22, K:4, F:0.7 },
+      { District:"Wardha", Ph:8.01, "Water level":5.63, Na:55, Mg:18, Conductivity:450, HCO3:180, CL:120, SO4:35, NO3:18, Ca:25, K:6, F:1.1 },
+      { District:"Wardha", Ph:7.69, "Water level":2.99, Na:52, Mg:14, Conductivity:420, HCO3:170, CL:115, SO4:28, NO3:15, Ca:23, K:5, F:0.9 },
+      { District:"Nanded", Ph:7.49, "Water level":13.02, Na:49, Mg:16, Conductivity:350, HCO3:160, CL:100, SO4:30, NO3:14, Ca:24, K:5, F:0.85 },
+      { District:"Nagpur", Ph:7.98, "Water level":1, Na:40, Mg:10, Conductivity:250, HCO3:130, CL:70, SO4:22, NO3:8, Ca:19, K:4, F:0.6 },
+      { District:"Dhule", Ph:8.02, "Water level":84.71, Na:70, Mg:22, Conductivity:600, HCO3:200, CL:150, SO4:45, NO3:25, Ca:28, K:7, F:1.4 },
+      { District:"Jalgaon", Ph:7.65, "Water level":34.7, Na:58, Mg:17, Conductivity:500, HCO3:190, CL:130, SO4:40, NO3:20, Ca:26, K:6, F:1.2 },
+      { District:"Chhatrapati Sambhajinagar", Ph:8.17, "Water level":6.63, Na:62, Mg:19, Conductivity:480, HCO3:185, CL:125, SO4:38, NO3:19, Ca:27, K:6, F:1.0 }
+    ];
+
+    let chart = null;
+    const ctx = document.getElementById("districtChart");
+
+    // 🔹 Generate Industrial Analysis
+    function generateIndustrialAnalysis(district, values, fields) {
+      let text = `In ${district}, the soil and water quality parameters show industrial potential: `;
+
+      const ph = values[fields.indexOf("Ph")];
+      const conductivity = values[fields.indexOf("Conductivity")];
+      const sodium = values[fields.indexOf("Na")];
+      const waterLevel = values[fields.indexOf("Water level")];
+
+      if (ph < 5.5) {
+        text += " Acidic soils may drive demand for lime industries and acid-tolerant crop research.";
+      } else if (ph >= 5.5 && ph <= 7.5) {
+        text += " Neutral soils support agriculture, food processing, and sustainable farming industries.";
+      } else {
+        text += " Alkaline conditions encourage gypsum treatment industries and salt-tolerant crop research.";
+      }
+
+      if (conductivity > 400) {
+        text += " High conductivity suggests opportunities in water treatment and desalination industries.";
+      }
+
+      if (sodium > 50) {
+        text += " Elevated sodium indicates potential for gypsum, soil reclamation, and irrigation management industries.";
+      }
+
+      if (waterLevel < 5) {
+        text += " Shallow groundwater can support irrigation-based agriculture industries.";
+      } else if (waterLevel > 50) {
+        text += " Very deep groundwater may require advanced pumping, encouraging rainwater harvesting industries.";
+      } else {
+        text += " Moderate groundwater depth supports both agriculture and small-scale industries.";
+      }
+
+      return text;
+    }
+
+    // 🔹 Draw Pie Chart
+    function drawPieForDistrict(){
+      const selectedDistrict = document.getElementById("districtSelect").value;
+      if(!selectedDistrict) return;
+      const rows = rawData.filter(r => r.District === selectedDistrict);
+
+      const fields = ["Ph","Water level","Na","Mg","Conductivity","HCO3","CL","SO4","NO3","Ca","K","F"];
+      const sums = {}, counts = {};
+      fields.forEach(f=>{ sums[f]=0; counts[f]=0; });
+
+      rows.forEach(r=>{
+        fields.forEach(f=>{
+          const v = parseFloat(r[f]);
+          if(!isNaN(v)){ sums[f]+=v; counts[f]++; }
+        });
+      });
+
+      const values = fields.map(f => counts[f] ? (sums[f]/counts[f]) : 0);
+
+      if(chart){ chart.destroy(); }
+      chart = new Chart(ctx, {
+        type: 'pie',
+        data: { labels: fields, datasets: [{ data: values, backgroundColor:[
+          '#3366cc','#dc3912','#ff9900','#109618','#990099','#0099c6',
+          '#dd4477','#66aa00','#b82e2e','#316395','#994499','#22aa99'
+        ] }] },
+        options: {
+          plugins: {
+            legend: { position: 'right' },
+            title: { display: true, text: `${selectedDistrict} — Average Water Quality Parameters` }
+          }
+        }
+      });
+
+      // 📌 Add industrial growth explanation
+      document.getElementById("analysisText").innerText = generateIndustrialAnalysis(selectedDistrict, values, fields);
+    }
+  </script>
+  <footer>
+    <p>&copy; 2025 Groundwater Monitoring Project</p>
+    <p>
+      📞 Contact: <a href="tel:+911234567890">+91 12345 67890</a> | 
+      📧 Email: <a href="mailto:info@watermonitoring.org">info@watermonitoring.org</a>
+    </p>
+  </footer>
+
+</body>
+</html>

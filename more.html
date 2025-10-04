@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Industrial Research Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7f9;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+    header {
+      background: #004080;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    h1 {
+      margin: 0;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+    }
+    .map {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    iframe {
+      width: 100%;
+      height: 400px;
+      border: none;
+      border-radius: 10px;
+    }
+    .chart-section {
+      margin: 30px 0;
+      padding: 20px;
+      background: #f9fbff;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+    }
+    .chart-section h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #004080;
+    }
+    label {
+      display: block;
+      margin: 8px 0 4px;
+      font-weight: bold;
+    }
+    select {
+      padding: 8px;
+      width: 100%;
+      margin-bottom: 15px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    #chartWrap {
+      height: 400px;
+    }
+    .ph-section {
+      margin-top: 20px;
+    }
+    .ph-option {
+      background: rgba(230, 240, 255, 0.7);
+      margin: 10px 0;
+      padding: 15px;
+      border-left: 6px solid #004080;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .ph-option:hover {
+      background: rgba(214, 233, 255, 0.8);
+    }
+    .suggestion {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      background: rgba(249, 249, 249, 0.9);
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    .view-more {
+      text-align: center;
+      margin-top: 30px;
+    }
+    .view-more button {
+      background-color: #004080;
+      color: white;
+      padding: 12px 25px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    .view-more button:hover {
+      background-color: #003366;
+    }
+    footer {
+      background-color: #f2f2f2;
+      text-align: center;
+      padding: 15px;
+      border-top: 1px solid #ddd;
+      font-size: 14px;
+      color: #333;
+      margin-top: auto; /* Pushes footer to bottom */
+    }
+    footer a {
+      color: #0073e6;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Industrial Research Opportunities</h1>
+    <p>Explore soil pH data and potential research directions</p>
+  </header>
+
+  <div class="container">
+    <div class="map">
+       <h2>Minerals Dissolver Infrastructure</h2>
+       <iframe src="https://www.google.com/maps/d/embed?mid=1izHVXWQedOr3sG_CVNOx9PU_tdZV4L8&hl=en&ehbc=2E312F" width="640" height="480"></iframe>
+    </div>
+    
+    <!-- 📊 Chart Section -->
+    <div class="chart-section">
+      <h2>Groundwater Quality Pie Chart</h2>
+      <label for="districtSelect">Select District</label>
+      <select id="districtSelect"></select>
+      <div id="chartWrap">
+        <canvas id="pieChart"></canvas>
+      </div>
+    </div>
+      
+    <!-- Soil pH Research Suggestions Section -->
+    <div class="ph-section">
+      <h2>Soil pH Based Research Suggestions</h2>
+
+      <div class="ph-option" onclick="toggleSuggestion('acidic')">
+        🌱 Soil pH &lt; 5.5 (Strongly Acidic)
+        <div id="acidic" class="suggestion">
+          <ul>
+            <li>Research on soil amendments (lime application).</li>
+            <li>Developing acid-tolerant crop varieties.</li>
+            <li>Microbial studies for acidic soil adaptation.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="ph-option" onclick="toggleSuggestion('neutral')">
+        🌾 Soil pH 5.5 – 7.5 (Moderately Acidic to Neutral)
+        <div id="neutral" class="suggestion">
+          <ul>
+            <li>Balanced fertilizer application research.</li>
+            <li>Crop diversification and productivity studies.</li>
+            <li>Organic farming and sustainable practices.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="ph-option" onclick="toggleSuggestion('alkaline')">
+        🌿 Soil pH &gt; 7.5 (Alkaline)
+        <div id="alkaline" class="suggestion">
+          <ul>
+            <li>Salinity and alkalinity management studies.</li>
+            <li>Research on gypsum treatment and soil reclamation.</li>
+            <li>Developing salt-tolerant crop varieties.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- View More Button -->
+    <div class="view-more">
+      <a href="main_researcher.html">
+        <button>Go Back to next page</button>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // Toggle for pH research suggestions
+    function toggleSuggestion(id) {
+      let section = document.getElementById(id);
+      section.style.display = (section.style.display === "block") ? "none" : "block";
+    }
+
+    // ================= Pie Chart Code ==================
+    const districtSelect = document.getElementById('districtSelect');
+    const ctx = document.getElementById('pieChart').getContext('2d');
+    let chart = null;
+
+    // Sample dataset (replace with full one)
+    const csvData = `
+State,District,Block,Well No,Village,Year ,Latitude ,Longitude,Ph,Water level,Conductivity,HCO3,CL,SO4,NO3,Ca,Mg,Na,K,F,As
+Maharashtra,Ratnagiri,Khed,W173516073292501,Atlote,2024,17.58778,73.49028,7.98,10.26,230,91.53,28.36,3,0,18.04,6.08,20.17,1.26,0.1,0
+Maharashtra,Ratnagiri,khed,W173516073292502,Lote,2024,17.58778,73.49028,7.61,13.02,135,48.82,14.18,12,4.29,8.02,9.72,4.43,1,0.13,0
+Maharashtra,Ratnagiri,khed,W174235073245901,Kalambani Bk,2024,17.70972,73.41639,7.81,3.54,258,85.43,24.82,6.5,23.2,18.04,14.58,11.96,1.9,0.06,0
+Maharashtra,Ratnagiri,Guhagar,W171956073204901,Abloli,2024,17.33222,73.34695,7.69,15.33,225,79.33,24.82,7.4,2.6,8.02,14.58,15.23,0.84,0.06,0.000058
+Maharashtra,Ratnagiri,Lanja,W165330073260201,Aagave,2024,16.89167,73.43389,7.55,31.38,106,48.82,7.09,3.5,0,6.01,6.08,5.61,0.64,0.06,0
+Maharashtra,Ratnagiri,Lanja,W165353073350701,Aasage,2024,16.89806,73.58528,7.79,19.57,337,67.12,60.27,28.4,0,16,2.4,55.45,0.6,0.07,0
+Maharashtra,Ratnagiri,Rajapur,W163619073323801,Hatiwale,2024,16.74694,73.5375,7.67,19.06,337,67.12,60.27,28.4,0,16,2.4,55.45,0.6,0.07,0
+Maharashtra,Ratnagiri,Sangmeshwar,W165917073270902,Sakharpa,2024,16.98806,73.4525,7.4,11.11,180,73.22,14.18,12,0,22.04,3.64,10.87,1,0.16,0
+Maharashtra,Wardha,Asthi,W210620078121201,Talegaon,2024,21.10556,78.20333,7.85,9.96,499,134.24,74.98,45.53,2.84,22.04,3.64,79.75,1.43,0.19,0.000025
+Maharashtra,Wardha,Hinganghat,W203129078490802,Nandgaon Borgaon,2024,20.52472,78.81889,7.78,5.85,566,231.88,39.99,47.33,6.45,62.12,12.98,35.16,1.44,0.18,0.000073
+Maharashtra,Wardha,Karanja,W210719078222301,Junapani,2024,21.12194,78.37305,7.81,2.65,544,250.18,29.99,46.87,3.39,40.08,7.37,66.94,3.01,0.29,0.00016
+Maharashtra,Wardha,Samudrapur,W203102078582101,Nandori,2024,20.51722,78.9725,7.85,8.87,618,213.57,69.98,60.64,2.31,22.04,3.03,111.9,1.34,0.49,0.000086
+Maharashtra,Wardha,Seloo,W204824078530801,Sindi Rly,2024,20.80667,78.88556,8.01,5.63,510,219.67,39.99,35.41,3.88,16.03,2.08,96.09,1.93,0.44,0.00006
+Maharashtra,Wardha,Wardha,W204333078350601,Sawangi,2024,20.72583,78.585,7.69,2.99,915,305.1,94.97,106.2,11.24,100.2,9.62,78.63,2.36,0.35,0.000083
+Maharashtra,Nanded,Hadgaon,W192215077370001,Tamsa,2024,19.37083,77.61667,7.49,13.02,1361,451.4,205.9,12.47,53,80,10.8,200,1.5,1.02,0.001032
+Maharashtra,Nagpur ,Saoner,W212528078500001,Khapa_Pz,2024,21.42464,78.83342,7.98,1,814,299,39.99,53.04,46.1,84.17,30.75,29.26,22.02,0.33,0.000183
+Maharashtra,jalgaon,chopda,W211232075304501,Dhanora,2024,21.20889,75.5125,7.65,34.7,1074,274.59,177.25,16,56,90.18,48.6,45.96,1,0.15,0.000231
+Maharashtra,dhule,shirpur,W212458074540801,	Varzadi,2024,21.41611,74.90222,7.93,79.63,601,219.67,59.98,33.81,30.95,86.17,9.66,21.36,0.55,0.49,0.000094
+Maharashtra,dhule,shirpur,W213004075010801,Panakhed,2024,21.50111,75.01889,8.02,84.71,980,121,189.94,89,1.4,56.11,57.1,50,1.12,0.47,0.000963
+Maharashtra,chhatrapati sambhajinagar,paithan,W193622075155601,lohagaon,2024,19.60611,75.26556,8.17,6.63,895,219.67,120.53,103,6.6,56.11,34.02,84.01,3.06,0.2,0.000791
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,Water Level ,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Khed,W173516073292501,Atlote,2025,17.58778,73.49028,6.2,,,,,,,,,,,,
+Maharashtra,Ratnagiri,khed,W173516073292502,Lote,2025,17.58778,73.49028,7.66,,,,,,,,,,,,
+Maharashtra,Ratnagiri,khed,W174235073245901,Kalambani Bk,2025,17.70972,73.41639,3.54,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Guhagar,W171956073204901,Abloli,2025,17.33222,73.34695,6.69,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Lanja,W165330073260201,Aagave,2025,16.89167,73.43389,25.48,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Lanja,W165353073350701,Aasage,2025,16.89806,73.58528,2.28,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Rajapur,W163619073323801,Hatiwale,2025,16.74694,73.5375,14.08,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Sangmeshwar,W165917073270902,Sakharpa,2025,16.98806,73.4525,6.93,,,,,,,,,,,,
+Maharashtra,Wardha,Asthi,W210620078121201,Talegaon,2025,21.10556,78.20333,5.9,,,,,,,,,,,,
+Maharashtra,Wardha,Hinganghat,W203129078490802,Nandgaon Borgaon,2025,20.52472,78.81889,3.1,,,,,,,,,,,,
+Maharashtra,Wardha,Karanja,W210719078222301,Junapani,2025,21.12194,78.37305,2.82,,,,,,,,,,,,
+Maharashtra,Wardha,Samudrapur,W203102078582101,Nandori,2025,20.51722,78.9725,3.17,,,,,,,,,,,,
+Maharashtra,Wardha,Seloo,W204824078530801,Sindi Rly,2025,20.80667,78.88556,2.98,,,,,,,,,,,,
+Maharashtra,Wardha,Wardha,W204333078350601,Sawangi,2025,20.72583,78.585,0.46,,,,,,,,,,,,
+Maharashtra,Nanded,Hadgaon,W192215077370001,Tamsa,2025,19.37083,77.61667,1.16,,,,,,,,,,,,
+Maharashtra,Nagpur ,Saoner,W212528078500001,Khapa_Pz,2025,21.42464,78.83342,1,,,,,,,,,,,,
+Maharashtra,jalgaon,chopda,W211232075304501,Dhanora,2025,21.20889,75.5125,29.54,,,,,,,,,,,,
+Maharashtra,dhule,shirpur,W212458074540801,	Varzadi,2025,21.41611,74.90222,44.91,,,,,,,,,,,,
+Maharashtra,dhule,shirpur,W213004075010801,Panakhed,2025,21.50111,75.01889,56.29,,,,,,,,,,,,
+Maharashtra,chhatrapati sambhajinagar,paithan,W193622075155601,lohagaon,2025,19.60611,75.26556,1.28,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,Water Level ,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Khed,W173516073292501,Atlote,2023,17.58778,73.49028,6.2,,,,,,,,,,,,
+Maharashtra,Ratnagiri,khed,W173516073292502,Lote,2023,17.58778,73.49028,7.66,,,,,,,,,,,,
+Maharashtra,Ratnagiri,khed,W174235073245901,Kalambani Bk,2023,17.70972,73.41639,3.54,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Guhagar,W171956073204901,Abloli,2023,17.33222,73.34695,6.69,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Lanja,W165330073260201,Aagave,2023,16.89167,73.43389,25.48,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Lanja,W165353073350701,Aasage,2023,16.89806,73.58528,2.28,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Rajapur,W163619073323801,Hatiwale,2023,16.74694,73.5375,14.08,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Sangmeshwar,W165917073270902,Sakharpa,2023,16.98806,73.4525,6.93,,,,,,,,,,,,
+Maharashtra,Wardha,Asthi,W210620078121201,Talegaon,2023,21.10556,78.20333,5.9,,,,,,,,,,,,
+Maharashtra,Wardha,Hinganghat,W203129078490802,Nandgaon Borgaon,2023,20.52472,78.81889,3.1,,,,,,,,,,,,
+Maharashtra,Wardha,Karanja,W210719078222301,Junapani,2023,21.12194,78.37305,2.82,,,,,,,,,,,,
+Maharashtra,Wardha,Samudrapur,W203102078582101,Nandori,2023,20.51722,78.9725,3.17,,,,,,,,,,,,
+Maharashtra,Wardha,Seloo,W204824078530801,Sindi Rly,2023,20.80667,78.88556,2.98,,,,,,,,,,,,
+Maharashtra,Wardha,Wardha,W204333078350601,Sawangi,2023,20.72583,78.585,0.46,,,,,,,,,,,,
+Maharashtra,Nanded,Hadgaon,W192215077370001,Tamsa,2023,19.37083,77.61667,1.16,,,,,,,,,,,,
+Maharashtra,Nagpur ,Saoner,W212528078500001,Khapa_Pz,2023,21.42464,78.83342,1,,,,,,,,,,,,
+Maharashtra,jalgaon,chopda,W211232075304501,Dhanora,2023,21.20889,75.5125,29.54,,,,,,,,,,,,
+Maharashtra,dhule,shirpur,W212458074540801,	Varzadi,2023,21.41611,74.90222,44.91,,,,,,,,,,,,
+Maharashtra,dhule,shirpur,W213004075010801,Panakhed,2023,21.50111,75.01889,84.85,,,,,,,,,,,,
+Maharashtra,chhatrapati sambhajinagar,paithan,W193622075155601,lohagaon,2023,19.60611,75.26556,6.62,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,Water Level ,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Khed,W173516073292501,Atlote,2022,17.58778,73.49028,6.2,,,,,,,,,,,,
+Maharashtra,Ratnagiri,khed,W173516073292502,Lote,2022,17.58778,73.49028,7.66,,,,,,,,,,,,
+Maharashtra,Ratnagiri,khed,W174235073245901,Kalambani Bk,2022,17.70972,73.41639,3.54,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Guhagar,W171956073204901,Abloli,2022,17.33222,73.34695,6.69,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Lanja,W165330073260201,Aagave,2022,16.89167,73.43389,25.48,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Lanja,W165353073350701,Aasage,2022,16.89806,73.58528,2.28,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Rajapur,W163619073323801,Hatiwale,2022,16.74694,73.5375,14.08,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Sangmeshwar,W165917073270902,Sakharpa,2022,16.98806,73.4525,6.93,,,,,,,,,,,,
+Maharashtra,Wardha,Asthi,W210620078121201,Talegaon,2022,21.10556,78.20333,5.9,,,,,,,,,,,,
+Maharashtra,Wardha,Hinganghat,W203129078490802,Nandgaon Borgaon,2022,20.52472,78.81889,3.1,,,,,,,,,,,,
+Maharashtra,Wardha,Karanja,W210719078222301,Junapani,2022,21.12194,78.37305,2.82,,,,,,,,,,,,
+Maharashtra,Wardha,Samudrapur,W203102078582101,Nandori,2022,20.51722,78.9725,3.17,,,,,,,,,,,,
+Maharashtra,Wardha,Seloo,W204824078530801,Sindi Rly,2022,20.80667,78.88556,2.98,,,,,,,,,,,,
+Maharashtra,Wardha,Wardha,W204333078350601,Sawangi,2022,20.72583,78.585,0.46,,,,,,,,,,,,
+Maharashtra,Nanded,Hadgaon,W192215077370001,Tamsa,2022,19.37083,77.61667,1.16,,,,,,,,,,,,
+Maharashtra,Nagpur ,Saoner,W212528078500001,Khapa_Pz,2022,21.42464,78.83342,1,,,,,,,,,,,,
+Maharashtra,jalgaon,chopda,W211232075304501,Dhanora,2022,21.20889,75.5125,29.54,,,,,,,,,,,,
+Maharashtra,dhule,shirpur,W212458074540801,	Varzadi,2022,21.41611,74.90222,44.91,,,,,,,,,,,,
+Maharashtra,dhule,shirpur,W213004075010801,Panakhed,2022,21.50111,75.01889,85.07,,,,,,,,,,,,
+Maharashtra,chhatrapati sambhajinagar,paithan,W193622075155601,lohagaon,2022,19.60611,75.26556,6.62,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,Water Level ,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Khed,W173516073292501,Atlote,2021,17.58778,73.49028,6.2,,,,,,,,,,,,
+Maharashtra,Ratnagiri,khed,W173516073292502,Lote,2021,17.58778,73.49028,7.66,,,,,,,,,,,,
+Maharashtra,Ratnagiri,khed,W174235073245901,Kalambani Bk,2021,17.70972,73.41639,3.54,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Guhagar,W171956073204901,Abloli,2021,17.33222,73.34695,6.69,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Lanja,W165330073260201,Aagave,2021,16.89167,73.43389,25.48,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Lanja,W165353073350701,Aasage,2021,16.89806,73.58528,2.28,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Rajapur,W163619073323801,Hatiwale,2021,16.74694,73.5375,14.08,,,,,,,,,,,,
+Maharashtra,Ratnagiri,Sangmeshwar,W165917073270902,Sakharpa,2021,16.98806,73.4525,6.93,,,,,,,,,,,,
+Maharashtra,Wardha,Asthi,W210620078121201,Talegaon,2021,21.10556,78.20333,5.9,,,,,,,,,,,,
+Maharashtra,Wardha,Hinganghat,W203129078490802,Nandgaon Borgaon,2021,20.52472,78.81889,3.1,,,,,,,,,,,,
+Maharashtra,Wardha,Karanja,W210719078222301,Junapani,2021,21.12194,78.37305,2.82,,,,,,,,,,,,
+Maharashtra,Wardha,Samudrapur,W203102078582101,Nandori,2021,20.51722,78.9725,3.17,,,,,,,,,,,,
+Maharashtra,Wardha,Seloo,W204824078530801,Sindi Rly,2021,20.80667,78.88556,2.98,,,,,,,,,,,,
+Maharashtra,Wardha,Wardha,W204333078350601,Sawangi,2021,20.72583,78.585,0.46,,,,,,,,,,,,
+Maharashtra,Nanded,Hadgaon,W192215077370001,Tamsa,2021,19.37083,77.61667,13.05,,,,,,,,,,,,
+Maharashtra,Nagpur ,Saoner,W212528078500001,Khapa_Pz,2021,21.42464,78.83342,1,,,,,,,,,,,,
+Maharashtra,jalgaon,chopda,W211232075304501,Dhanora,2021,21.20889,75.5125,34.72,,,,,,,,,,,,
+Maharashtra,dhule,shirpur,W212458074540801,	Varzadi,2021,21.41611,74.90222,80.475,,,,,,,,,,,,
+Maharashtra,dhule,shirpur,W213004075010801,Panakhed,2021,21.50111,75.01889,85.165,,,,,,,,,,,,
+Maharashtra,chhatrapati sambhajinagar,paithan,W193622075155601,lohagaon,2021,19.60611,75.26556,6.62,,,,,,,,,,,,
+
+`;
+
+    function csvToJSON(csv) {
+      const lines = csv.trim().split("\n");
+      const headers = lines[0].split(",");
+      return lines.slice(1).map(line => {
+        const values = line.split(",");
+        return headers.reduce((obj, header, i) => {
+          obj[header.trim()] = values[i] ? values[i].trim() : "";
+          return obj;
+        }, {});
+      });
+    }
+
+    const rawData = csvToJSON(csvData);
+    const districts = [...new Set(rawData.map(r=>r.District))];
+
+    function populateDistricts(){
+      districtSelect.innerHTML = '';
+      districts.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        districtSelect.appendChild(opt);
+      });
+    }
+
+    function drawPieForDistrict(){
+      const selectedDistrict = districtSelect.value;
+      if(!selectedDistrict) return;
+      const rows = rawData.filter(r => r.District === selectedDistrict);
+
+      const fields = ["Ph","Water level","Na","Mg","Conductivity","HCO3","CL","SO4","NO3","Ca","K","F"];
+      const sums = {}, counts = {};
+      fields.forEach(f=>{ sums[f]=0; counts[f]=0; });
+
+      rows.forEach(r=>{
+        fields.forEach(f=>{
+          const v = parseFloat(r[f]);
+          if(!isNaN(v)){ sums[f]+=v; counts[f]++; }
+        });
+      });
+
+      const values = fields.map(f => counts[f] ? (sums[f]/counts[f]) : 0);
+
+      if(chart){ chart.destroy(); }
+      chart = new Chart(ctx, {
+        type: 'pie',
+        data: { labels: fields, datasets: [{ data: values }] },
+        options: {
+          plugins: {
+            legend: { position: 'right' },
+            title: { display: true, text: `${selectedDistrict} — Average Water Quality Parameters` }
+          }
+        }
+      });
+    }
+
+    districtSelect.addEventListener('change', drawPieForDistrict);
+
+    // Init
+    populateDistricts();
+    districtSelect.selectedIndex = 0;
+    drawPieForDistrict();
+  </script>
+<footer>
+    <p>&copy; 2025 Groundwater Monitoring Project</p>
+    <p>
+      📞 Contact: <a href="tel:+911234567890">+91 12345 67890</a> | 
+      📧 Email: <a href="mailto:info@watermonitoring.org">info@watermonitoring.org</a>
+    </p>
+  </footer>
+
+</body>
+</html>

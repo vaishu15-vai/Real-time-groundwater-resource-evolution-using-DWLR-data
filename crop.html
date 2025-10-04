@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Soil Analysis Results</title>
+  <style>
+
+    body { font-family: Arial, sans-serif; background: #f9f9f9; margin: 0; padding: 0; }
+    .container { max-width: 420px; margin: auto; background: #fff; border-radius: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); overflow: hidden; margin-top: 20px; }
+    header { background: #2c3e50; color: white; padding: 15px; text-align: center; font-size: 18px; }
+    .section { padding: 20px; border-bottom: 1px solid #eee; }
+    .ph-value { font-size: 40px; font-weight: bold; text-align: center; margin: 10px 0; }
+    .gauge { height: 20px; display: flex; border-radius: 10px; overflow: hidden; position: relative; margin-top: 10px; }
+    .acid { flex: 4; background: linear-gradient(to right, #ff0000, #ff8000); }
+    .neutral { flex: 2; background: #00cc44; }
+    .alkaline { flex: 8; background: linear-gradient(to right, #00ccff, #6600cc); }
+    .marker { position: absolute; top: -6px; width: 4px; height: 32px; background: black; left: 0; border-radius: 2px; }
+    .scale-labels { display: flex; justify-content: space-between; font-size: 12px; margin-top: 5px; color: #333; }
+    .recommended, .avoid { margin-top: 10px; }
+    .crop { display: flex; align-items: center; margin: 5px 0; font-size: 16px; }
+    .crop span { margin-left: 8px; }
+    .green { color: green; }
+    .red { color: red; }
+    button { margin: 10px 0; padding: 10px; width: 95%; border-radius: 8px; border: none; background: #2c3e50; color: white; font-weight: bold; cursor: pointer; }
+    select { width: 95%; padding: 8px; margin-top: 8px; border-radius: 8px; border: 1px solid #ccc; }
+  footer {
+      background-color: #f2f2f2;
+      text-align: center;
+      padding: 15px;
+      border-top: 1px solid #ddd;
+      font-size: 14px;
+      color: #333;
+      margin-top: auto; /* Pushes footer to bottom */
+    }
+    footer a {
+      color: #0073e6;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>Soil Analysis Results</header>
+
+  <div class="section">
+    <label for="villageSelect"><b>Select Well / Village:</b></label>
+    <select id="villageSelect"></select>
+    <button onclick="analyze()">Analyze Soil</button>
+  </div>
+
+  <div class="section">
+    <h3>pH Value Extracted</h3>
+    <div class="ph-value" id="phDisplay">--</div>
+    <div class="gauge">
+      <div class="acid"></div>
+      <div class="neutral"></div>
+      <div class="alkaline"></div>
+      <div class="marker" id="marker"></div>
+    </div>
+    <div class="scale-labels">
+      <span>Acidic</span>
+      <span>Neutral</span>
+      <span>Basic</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Recommended Crops</h3>
+    <div id="recommended" class="recommended">--</div>
+  </div>
+
+  <div class="section">
+    <h3>Crops to Avoid</h3>
+    <div id="avoid" class="avoid">--</div>
+  </div>
+</div>
+
+<!-- PapaParse for CSV -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+<script>
+  // Soil data from wells
+  const dwlrCSV = `Well No,Village,Ph
+W1,Atlote,6.5
+W2,Barsoo,7.8
+W3,Gool,5.9`;
+
+  // Crop requirements
+  const bookCSV = `Crop,Soil pH Range
+Wheat,6.0-7.5
+Rice,5.0-6.5
+Maize,6.0-7.8
+Barley,7.0-8.0
+Sugarcane,5.5-7.0
+Soybean,6.2-7.2`;
+
+  let dwlrData = Papa.parse(dwlrCSV, { header: true, dynamicTyping: true }).data;
+  let bookData = Papa.parse(bookCSV, { header: true }).data.map(row => {
+    if (!row["Soil pH Range"]) return null;
+    let [min, max] = row["Soil pH Range"].split("-");
+    return { crop: row["Crop"], minPh: parseFloat(min), maxPh: parseFloat(max) };
+  }).filter(x => x);
+
+  // Populate dropdown
+  const select = document.getElementById("villageSelect");
+  dwlrData.forEach((rec, idx) => {
+    let opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = `${rec.Village} (${rec["Well No"]})`;
+    select.appendChild(opt);
+  });
+
+  function analyze() {
+    let idx = parseInt(select.value);
+    let record = dwlrData[idx];
+    let phValue = parseFloat(record["Ph"]);
+
+    document.getElementById("phDisplay").innerText = phValue.toFixed(2);
+    document.getElementById("marker").style.left = (phValue / 14 * 100) + "%";
+
+    let recommended = [], avoid = [];
+    bookData.forEach(crop => {
+      if (phValue >= crop.minPh && phValue <= crop.maxPh) {
+        recommended.push(`<div class="crop green">🌱 <span>${crop.crop}</span></div>`);
+      } else {
+        avoid.push(`<div class="crop red">❌ <span>${crop.crop}</span></div>`);
+      }
+    });
+
+    document.getElementById("recommended").innerHTML = recommended.join("") || "None";
+    document.getElementById("avoid").innerHTML = avoid.join("") || "None";
+  }
+</script>
+<footer>
+    <p>&copy; 2025 Groundwater Monitoring Project</p>
+    <p>
+      📞 Contact: <a href="tel:+911234567890">+91 12345 67890</a> | 
+      📧 Email: <a href="mailto:info@watermonitoring.org">info@watermonitoring.org</a>
+    </p>
+  </footer>
+
+</body>
+</html>

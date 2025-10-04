@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Combined Registration & Location</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #e6f7ff;
+  }
+  .tabs {
+    display: flex;
+    justify-content: center;
+    margin: 10px 0;
+  }
+  .tab-btn {
+    padding: 10px 20px;
+    margin: 0 5px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+  }
+  .tab-active {background:#007bff;color:#fff;}
+  .tab-inactive {background:#ccc;color:#333;}
+
+  /* Shared styles for containers */
+  .container, .app-container {
+    width: 90%;
+    max-width: 400px;
+    margin: 20px auto;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    background: #ffffff;
+    color: #333;
+  }
+
+  /* Registration Styles */
+  input, select, button {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+  }
+  button {
+    background: #007bff;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  button:hover { background: #0056b3; }
+  .hidden { display: none; }
+
+  /* Location Styles */
+  .header{display:flex;align-items:center;justify-content:space-between;padding:15px;}
+  .header h2{font-size:18px;margin:0;flex:1;text-align:center;}
+  .icon{font-size:40px;text-align:center;margin-top:10px;}
+  .subtitle{text-align:center;margin-bottom:15px;font-size:14px;font-weight:bold;}
+  .form-group{margin:10px 0;}
+  select,input{width:100%;padding:12px;border-radius:10px;border:none;font-size:14px;outline:none;}
+  .toggle-buttons{display:flex;justify-content:space-between;margin:15px 0;}
+  .toggle-buttons button{flex:1;margin:0 5px;padding:12px;border:none;border-radius:25px;font-size:14px;cursor:pointer;transition:0.3s;}
+  .btn-active{background:#21c689;color:white;}
+  .btn-inactive{background:#0f3f7a;color:white;}
+  .languages{background:white;border-radius:15px;padding:10px;margin:10px 0;color:black;}
+  .languages select{width:100%;border:none;padding:10px;border-radius:8px;margin-bottom:10px;background:#f8f8f8;font-size:14px;outline:none;}
+  .submit-btn{width:100%;margin:10px 0;display:block;background:#004aad;color:white;padding:12px;border:none;border-radius:8px;cursor:pointer;font-size:16px;}
+  .submit-btn:hover{background:#003080;}
+  .voice-help{width:100%;background:#1e90ff;border-radius:25px;text-align:center;padding:15px;font-size:16px;cursor:pointer;margin-top:10px;}
+  .voice-help:hover{background:#1473cc;}
+</style>
+</head>
+<body>
+
+<!-- Tab Buttons -->
+<div class="tabs">
+  <button id="regTab" class="tab-active tab-btn">Registration</button>
+  <button id="locTab" class="tab-inactive tab-btn">Location</button>
+</div>
+
+<!-- Registration Container -->
+<div class="container" id="registration-container">
+  <h2 id="title">Registration</h2>
+
+  <label for="language">🌐 Select Language</label>
+  <select id="regLanguage" onchange="changeRegLanguage()">
+    <option value="en">English</option>
+    <option value="hi">हिन्दी</option>
+    <option value="es">Español</option>
+  </select>
+
+  <div id="registration-form">
+    <label id="nameLabel">Full Name</label>
+    <input type="text" id="name" required />
+
+    <label id="emailLabel">Email (Optional)</label>
+    <input type="email" id="email" />
+
+    <label id="mobileLabel">Mobile Number</label>
+    <input type="tel" id="mobile" maxlength="10" pattern="[0-9]{10}" required />
+
+    <button onclick="generateOTP()" id="otpBtn">Generate OTP</button>
+
+    <div id="otp-section" class="hidden">
+      <label id="otpLabel">Enter OTP</label>
+      <input type="text" id="otp" maxlength="6" />
+      <button onclick="verifyOTP()" id="verifyBtn">Verify OTP</button>
+    </div>
+  </div>
+
+  <div class="container hidden" id="login-container">
+    <h2 id="loginTitle">Login</h2>
+    <label id="usernameLabel">Username (Unique ID)</label>
+    <input type="text" id="username" readonly />
+
+    <label id="passwordLabel">Password</label>
+    <input type="text" id="password" readonly />
+
+    <button id="nextBtnReg">Next ➝</button>
+    <script>
+  document.getElementById("nextBtnReg").addEventListener("click", function() {
+    // Replace 'nextpage.html' with the actual URL or path of your next page
+    window.location.href = "./index.html";
+  });
+</script>
+  </div>
+</div>
+
+<!-- Location Container -->
+<div class="app-container hidden" id="location-container">
+  <div class="header">
+    <span style="cursor:pointer;">⬅</span>
+    <h2 id="locTitle">Location</h2>
+    <span>🔔</span>
+  </div>
+
+  <div class="icon">📍</div>
+  <div class="subtitle" id="gpsTitle">GPS Auto detection</div>
+
+  <div class="languages">
+    <select id="locLanguage">
+      <option value="en">English</option>
+      <option value="hi">Hindi</option>
+      <option value="bn">Bengali</option>
+      <option value="te">Telugu</option>
+      <option value="mr">Marathi</option>
+      <option value="pa">Punjabi</option>
+    </select>
+  </div>
+
+  <div class="form-group"><select id="state"><option>Select State</option></select></div>
+  <div class="form-group"><select id="district"><option>Select District</option></select></div>
+  <div class="form-group"><select id="block"><option>Select Block</option></select></div>
+  <div class="form-group"><select id="village"><option>Select Village</option></select></div>
+
+  <div class="toggle-buttons">
+    <button class="btn-inactive" id="btnLocation">Use Current Location</button>
+    <button class="btn-active" id="btnManual">Enter Manually</button>
+  </div>
+
+  <button class="submit-btn" id="submitBtn">Submit</button>
+  <div class="voice-help" id="voiceHelp">🎤 Voice Assistant</div>
+</div>
+
+<script>
+// ---------- Tab Switch ----------
+const regTab = document.getElementById("regTab");
+const locTab = document.getElementById("locTab");
+const regContainer = document.getElementById("registration-container");
+const locContainer = document.getElementById("location-container");
+
+regTab.addEventListener("click", ()=>{
+  regTab.classList.add("tab-active"); regTab.classList.remove("tab-inactive");
+  locTab.classList.add("tab-inactive"); locTab.classList.remove("tab-active");
+  regContainer.classList.remove("hidden");
+  locContainer.classList.add("hidden");
+});
+
+locTab.addEventListener("click", ()=>{
+  locTab.classList.add("tab-active"); locTab.classList.remove("tab-inactive");
+  regTab.classList.add("tab-inactive"); regTab.classList.remove("tab-active");
+  locContainer.classList.remove("hidden");
+  regContainer.classList.add("hidden");
+});
+
+// ---------- Registration Script ----------
+const translationsReg = {
+  en: { title:"Registration", nameLabel:"Full Name", emailLabel:"Email (Optional)", mobileLabel:"Mobile Number", otpLabel:"Enter OTP", otpBtn:"Generate OTP", verifyBtn:"Verify OTP", loginTitle:"Login", usernameLabel:"Username (Unique ID)", passwordLabel:"Password", nextBtn:"Next ➝" },
+  hi: { title:"पंजीकरण", nameLabel:"पूरा नाम", emailLabel:"ईमेल (वैकल्पिक)", mobileLabel:"मोबाइल नंबर", otpLabel:"ओटीपी दर्ज करें", otpBtn:"ओटीपी प्राप्त करें", verifyBtn:"ओटीपी सत्यापित करें", loginTitle:"लॉगिन", usernameLabel:"उपयोगकर्ता नाम (यूनीक आईडी)", passwordLabel:"पासवर्ड", nextBtn:"आगे ➝" },
+  es: { title:"Registro", nameLabel:"Nombre completo", emailLabel:"Correo (opcional)", mobileLabel:"Número de móvil", otpLabel:"Ingrese OTP", otpBtn:"Generar OTP", verifyBtn:"Verificar OTP", loginTitle:"Iniciar Sesión", usernameLabel:"Usuario (ID único)", passwordLabel:"Contraseña", nextBtn:"Siguiente ➝" }
+};
+
+function changeRegLanguage() {
+  const lang = document.getElementById("regLanguage").value;
+  const t = translationsReg[lang];
+  document.getElementById("title").innerText = t.title;
+  document.getElementById("nameLabel").innerText = t.nameLabel;
+  document.getElementById("emailLabel").innerText = t.emailLabel;
+  document.getElementById("mobileLabel").innerText = t.mobileLabel;
+  document.getElementById("otpLabel").innerText = t.otpLabel;
+  document.getElementById("otpBtn").innerText = t.otpBtn;
+  document.getElementById("verifyBtn").innerText = t.verifyBtn;
+  document.getElementById("loginTitle").innerText = t.loginTitle;
+  document.getElementById("usernameLabel").innerText = t.usernameLabel;
+  document.getElementById("passwordLabel").innerText = t.passwordLabel;
+  document.getElementById("nextBtnReg").innerText = t.nextBtn;
+}
+
+let generatedOTP = "";
+function generateOTP() {
+  const mobile = document.getElementById("mobile").value;
+  if(mobile.length!==10 || isNaN(mobile)){alert("Enter a valid 10-digit mobile number."); return;}
+  generatedOTP = Math.floor(100000+Math.random()*900000).toString();
+  alert("Your OTP is: "+generatedOTP);
+  document.getElementById("otp-section").classList.remove("hidden");
+}
+
+function verifyOTP() {
+  const enteredOTP = document.getElementById("otp").value;
+  if(enteredOTP===generatedOTP){
+    alert("OTP Verified Successfully!");
+    const uniqueID = "USER"+Math.floor(Math.random()*100000);
+    const password = "PWD"+Math.floor(1000+Math.random()*9000);
+    document.getElementById("registration-form").classList.add("hidden");
+    document.getElementById("login-container").classList.remove("hidden");
+    document.getElementById("username").value = uniqueID;
+    document.getElementById("password").value = password;
+  } else { alert("Invalid OTP. Please try again."); }
+}
+
+// ---------- Location Script ----------
+const indiaData = {
+  "Andhra Pradesh": {"Visakhapatnam":{"Gajuwaka":["Village 1","Village 2"],"Pendurthi":["Village 3","Village 4"]},"Vijayawada":{"Penamaluru":["Village 5"],"Gannavaram":["Village 6"]}},
+  "Bihar": {"Patna":{"Block A":["Village 7"],"Block B":["Village 8"]},"Gaya":{"Block C":["Village 9"],"Block D":["Village 10"]}},
+  "Maharashtra": {"Mumbai":{"Andheri":["Village 11"],"Borivali":["Village 12"]},"Pune":{"Hinjewadi":["Village 13"]}},
+  "Uttar Pradesh": {"Lucknow":{"Block A":["Village 14","Village 15"]},"Kanpur":{"Block B":["Village 16"]}},
+  "Delhi": {"New Delhi":{"Connaught Place":["Village 17"],"Karol Bagh":["Village 18"]}}
+};
+const translationsLoc = {
+  en:{ title:"Location", gps:"GPS Auto detection", state:"Select State", district:"Select District", block:"Select Block", village:"Select Village", submit:"Data saved successfully!" },
+  hi:{ title:"स्थान", gps:"जीपीएस स्वचालित पहचान", state:"राज्य चुनें", district:"ज़िला चुनें", block:"खंड चुनें", village:"गांव", submit:"डेटा सफलतापूर्वक सहेजा गया!" },
+  bn:{ title:"অবস্থান", gps:"জিপিএস স্বয়ংক্রিয় সনাক্তকরণ", state:"রাজ্য নির্বাচন করুন", district:"জেলা নির্বাচন করুন", block:"ব্লক নির্বাচন করুন", village:"গ্রাম", submit:"ডেটা সফলভাবে সংরক্ষিত হয়েছে!" },
+  te:{ title:"ప్రాంతం", gps:"జిపిఎస్ ఆటో గుర్తింపు", state:"రాష్ట్రాన్ని ఎంచుకోండి", district:"జిల్లాను ఎంచుకోండి", block:"బ్లాక్ ఎంచుకోండి", village:"గ్రామం", submit:"డేటా విజయవంతంగా సేవ్ చేయబడింది!" },
+  mr:{ title:"स्थान", gps:"जीपीएस स्वयंचलित शोध", state:"राज्य निवडा", district:"जिल्हा निवडा", block:"ब्लॉक निवडा", village:"गाव", submit:"डेटा यशस्वीरित्या जतन केला!" },
+  pa:{ title:"ਟਿਕਾਣਾ", gps:"ਜੀਪੀਐਸ ਆਟੋ ਪਤਾ ਲਗਾਉਣਾ", state:"ਰਾਜ ਚੁਣੋ", district:"ਜ਼ਿਲ੍ਹਾ ਚੁਣੋ", block:"ਬਲਾਕ ਚੁਣੋ", village:"ਪਿੰਡ", submit:"ਡੇਟਾ ਸਫਲਤਾਪੂਰਵਕ ਸੁਰੱਖਿਅਤ ਹੋ ਗਿਆ!" }
+};
+const stateSelect = document.getElementById("state");
+const districtSelect = document.getElementById("district");
+const blockSelect = document.getElementById("block");
+const villageSelect = document.getElementById("village");
+Object.keys(indiaData).forEach(s=>{let opt=document.createElement("option"); opt.textContent=s; stateSelect.appendChild(opt);});
+stateSelect.addEventListener("change", ()=>{
+  const lang = document.getElementById("locLanguage").value;
+  districtSelect.innerHTML=`<option>${translationsLoc[lang].district}</option>`;
+  blockSelect.innerHTML=`<option>${translationsLoc[lang].block}</option>`;
+  villageSelect.innerHTML=`<option>${translationsLoc[lang].village}</option>`;
+  const districts=Object.keys(indiaData[stateSelect.value]||{});
+  districts.forEach(d=>{let opt=document.createElement("option");opt.textContent=d;districtSelect.appendChild(opt);});
+});
+districtSelect.addEventListener("change", ()=>{
+  const lang = document.getElementById("locLanguage").value;
+  blockSelect.innerHTML=`<option>${translationsLoc[lang].block}</option>`;
+  villageSelect.innerHTML=`<option>${translationsLoc[lang].village}</option>`;
+  const blocks=Object.keys(indiaData[stateSelect.value]?.[districtSelect.value]||{});
+  blocks.forEach(b=>{let opt=document.createElement("option");opt.textContent=b;blockSelect.appendChild(opt);});
+});
+blockSelect.addEventListener("change", ()=>{
+  const lang = document.getElementById("locLanguage").value;
+  villageSelect.innerHTML=`<option>${translationsLoc[lang].village}</option>`;
+  const villages=indiaData[stateSelect.value]?.[districtSelect.value]?.[blockSelect.value]||[];
+  villages.forEach(v=>{let opt=document.createElement("option");opt.textContent=v;villageSelect.appendChild(opt);});
+});
+document.getElementById("locLanguage").addEventListener("change", ()=>{
+  const lang=document.getElementById("locLanguage").value;
+  document.getElementById("locTitle").innerText=translationsLoc[lang].title;
+  document.getElementById("gpsTitle").innerText=translationsLoc[lang].gps;
+  stateSelect.options[0].innerText=translationsLoc[lang].state;
+  districtSelect.options[0].innerText=translationsLoc[lang].district;
+  blockSelect.options[0].innerText=translationsLoc[lang].block;
+  villageSelect.options[0].innerText=translationsLoc[lang].village;
+});
+const btnLocation=document.getElementById("btnLocation");
+const btnManual=document.getElementById("btnManual");
+btnLocation.addEventListener("click", ()=>{
+  btnLocation.classList.add("btn-active"); btnLocation.classList.remove("btn-inactive");
+  btnManual.classList.remove("btn-active"); btnManual.classList.add("btn-inactive");
+  if(navigator.geolocation){navigator.geolocation.getCurrentPosition(async (pos)=>{
+    let lat=pos.coords.latitude, lon=pos.coords.longitude;
+    let resp=await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`);
+    let data=await resp.json();
+    if(data.address){
+      stateSelect.value=data.address.state||"";
+      districtSelect.innerHTML=`<option>${data.address.county||""}</option>`;
+      villageSelect.innerHTML=`<option>${data.address.village||data.address.town||data.address.city||""}</option>`;
+    }
+  });}else{alert("Geolocation not supported");}
+});
+btnManual.addEventListener("click", ()=>{
+  btnManual.classList.add("btn-active"); btnManual.classList.remove("btn-inactive");
+  btnLocation.classList.remove("btn-active"); btnLocation.classList.add("btn-inactive");
+});
+document.getElementById("submitBtn").addEventListener("click", ()=>{
+  const lang=document.getElementById("locLanguage").value;
+  alert(translationsLoc[lang].submit);
+});
+const voiceBtn=document.getElementById("voiceHelp");
+voiceBtn.addEventListener("click", ()=>{
+  if(!('webkitSpeechRecognition' in window)){alert("Voice recognition not supported"); return;}
+  let recognition=new webkitSpeechRecognition();
+  recognition.lang='en-US';
+  recognition.start();
+  recognition.onresult=function(event){
+    const speech=event.results[0][0].transcript.toLowerCase();
+    alert("You said: "+speech);
+  };
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soil Research Information</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7f9;
+      margin: 0;
+      padding: 0;
+      color: #232222;
+    }
+    footer {
+      background-color: #f2f2f2;
+      text-align: center;
+      padding: 15px;
+      border-top: 1px solid #ddd;
+      font-size: 14px;
+      color: #333;
+      margin-top: auto; /* Pushes footer to bottom */
+    }
+    footer a {
+      color: #0073e6;
+      text-decoration: none;
+    }
+    header {
+      background: #2c3e50;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    h1 { margin: 0; }
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+    }
+    .map {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    iframe {
+      width: 100%;
+      height: 400px;
+      border: none;
+      border-radius: 10px;
+    }
+    .soil-type {
+      background: #eef5ff;
+      margin: 15px 0;
+      padding: 15px;
+      border-left: 6px solid #2c3e50;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .soil-type:hover {
+      background: #d9ebff;
+    }
+    .details {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      background: #f9f9f9;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    ul { margin: 0; padding-left: 20px; }
+    li { margin: 6px 0; }
+      .view-more {
+      text-align: center;
+      margin-top: 30px;
+    }
+    .view-more button {
+      background-color: #004080;
+      color: white;
+      padding: 12px 25px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    .view-more button:hover {
+      background-color: #003366;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Soil Research Information</h1>
+    <p>Explore how researchers study different soil conditions</p>
+  </header>
+
+  <div class="container">
+
+    <!-- Map Section FIRST -->
+    <div class="map">
+      <h2>Geographical Research Map</h2>
+      <iframe src="https://www.google.com/maps/d/embed?mid=1NARv7f8aUrjf54Aa-CI9hhoS5-a3eck&hl=en&ehbc=2E312F"></iframe>
+    </div>
+
+    <!-- Acidic Soil -->
+    <div class="soil-type" onclick="toggleDetails('acidic')">
+      🌱 Acidic Soil (pH < 5.5)
+      <div id="acidic" class="details">
+        <h3>Research Focus</h3>
+        <ul>
+          <li>Amendments like lime application to neutralize acidity.</li>
+          <li>Testing nutrient availability (low phosphorus, calcium, magnesium).</li>
+          <li>Microbial adaptation studies in acidic conditions.</li>
+          <li>Heavy metal toxicity analysis (Al, Fe, Mn).</li>
+          <li>Development of acid-tolerant crop varieties.</li>
+        </ul>
+        <h3>How Researchers Work</h3>
+        <ul>
+          <li>Collect soil samples from acidic-prone regions.</li>
+          <li>Laboratory testing for pH, nutrients, and toxic metals.</li>
+          <li>Greenhouse trials with lime/organic matter treatments.</li>
+          <li>Field experiments on acid-tolerant crops.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Neutral Soil -->
+    <div class="soil-type" onclick="toggleDetails('neutral')">
+      🌾 Neutral Soil (pH 5.5 – 7.5)
+      <div id="neutral" class="details">
+        <h3>Research Focus</h3>
+        <ul>
+          <li>Balanced fertilizer management and nutrient cycling.</li>
+          <li>Soil microbial biodiversity and plant-microbe interactions.</li>
+          <li>Organic matter enhancement and carbon sequestration studies.</li>
+          <li>Crop rotation and sustainable farming practices.</li>
+          <li>Yield optimization through precision agriculture.</li>
+        </ul>
+        <h3>How Researchers Work</h3>
+        <ul>
+          <li>Monitor soil fertility levels over cropping seasons.</li>
+          <li>Conduct field trials with different fertilizer combinations.</li>
+          <li>Study soil microbial populations in neutral pH conditions.</li>
+          <li>Test new sustainable techniques for productivity.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Alkaline Soil -->
+    <div class="soil-type" onclick="toggleDetails('alkaline')">
+      🌿 Alkaline Soil (pH > 7.5)
+      <div id="alkaline" class="details">
+        <h3>Research Focus</h3>
+        <ul>
+          <li>Salinity and alkalinity management (leaching, gypsum).</li>
+          <li>Micronutrient availability (Zn, Fe deficiency studies).</li>
+          <li>Impact of industrial effluents on alkaline soils.</li>
+          <li>Reclamation research using organic matter & biochar.</li>
+          <li>Development of salt/alkali-tolerant crops.</li>
+        </ul>
+        <h3>How Researchers Work</h3>
+        <ul>
+          <li>Collect soil samples from saline-alkaline zones.</li>
+          <li>Test for sodium adsorption ratio (SAR) and electrical conductivity.</li>
+          <li>Apply gypsum/organic treatments in experimental plots.</li>
+          <li>Monitor long-term soil health and crop yields.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function toggleDetails(id) {
+      let section = document.getElementById(id);
+      section.style.display = (section.style.display === "block") ? "none" : "block";
+    }
+  </script>
+   <!-- View More Button -->
+    <div class="view-more">
+      <a href="more.html">
+        <button>View More Research Opportunities</button>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    function toggleSuggestion(id) {
+      let section = document.getElementById(id);
+      section.style.display = (section.style.display === "block") ? "none" : "block";
+    }
+  </script>
+<footer>
+    <p>&copy; 2025 Groundwater Monitoring Project</p>
+    <p>
+      📞 Contact: <a href="tel:+911234567890">+91 12345 67890</a> | 
+      📧 Email: <a href="mailto:info@watermonitoring.org">info@watermonitoring.org</a>
+    </p>
+  </footer>
+</body>
+</html>
